@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>교재 제작기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="book.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header id="top">
+  <h1>교재 제작기 <small>MathNote · GeoCan · GeoCan i</small></h1>
+  <div id="fmt" class="seg" role="group" aria-label="쪽 크기">
+    <button type="button" data-f="a4">A4</button>
+    <button type="button" data-f="wide">1920×1080</button>
+  </div>
+  <div class="grow"></div>
+  <span id="saved" class="muted"></span>
+  <button type="button" id="bSample">예시</button>
+  <button type="button" id="bNew">새 교재</button>
+  <button type="button" id="bOpen">열기</button>
+  <button type="button" id="bSave">저장</button>
+  <button type="button" id="bPdf" class="pri">PDF</button>
+  <button type="button" id="bPng" class="pri">PNG</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</header>
+<main id="app">
+  <aside id="side" aria-label="입력"></aside>
+  <section id="preview" aria-label="미리보기">
+    <div class="pvbar"><span id="pcount">준비 중…</span><span id="over" class="warn" hidden>빨간 점선 블록은 한 쪽보다 길어요 — 나누어 주세요</span></div>
+    <div id="pages"></div>
+  </section>
+</main>
+<div id="work" class="work"></div>
+<script src="vendor/matheditor.js"></script>
+<script src="vendor/html-to-image.js"></script>
+<script src="layout.js"></script>
+<script src="sample.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

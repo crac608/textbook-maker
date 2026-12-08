@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoCan i</title>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Lexend:wght@700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="cntOL" x="-20%" y="-20%" width="140%" height="140%"><feMorphology in="SourceAlpha" operator="dilate" radius="0.8" result="d"/><feFlood flood-color="rgb(18,30,36)" flood-opacity=".6"/><feComposite in2="d" operator="in" result="o"/><feMerge><feMergeNode in="o"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <radialGradient id="gBR" cx="38%" cy="30%" r="72%"><stop offset="0" stop-color="#ff98a6"/><stop offset=".42" stop-color="#e23a55"/><stop offset=".82" stop-color="#a8122f"/><stop offset="1" stop-color="#7c0b22"/></radialGradient>
+  <radialGradient id="gBW" cx="38%" cy="30%" r="72%"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#f9e6ea"/><stop offset=".85" stop-color="#ddb9c1"/><stop offset="1" stop-color="#c49aa4"/></radialGradient>
+</defs></svg>
+<div id="app">
+  <header class="top">
+    <div class="brand" role="img" aria-label="GeoCan i">
+      <svg class="brand-ic" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#FFF1D6"/><polygon points="108,406 284,406 196,238" fill="#FFC93C" stroke="#FFC93C" stroke-width="28" stroke-linejoin="round"/><g fill="#1B3A6B"><circle cx="108" cy="406" r="16"/><circle cx="284" cy="406" r="16"/><circle cx="196" cy="238" r="16"/></g><rect x="320" y="236" width="96" height="184" rx="30" fill="#2F6FE4"/><circle cx="368" cy="152" r="52" fill="#FF7A45"/></svg>
+      <span class="brand-tx"><span class="b-geo">Geo</span><span class="b-can">Can</span><svg class="b-i" viewBox="0 0 12 30" aria-hidden="true"><circle cx="6" cy="4" r="4" fill="#FF7A45"/><rect x="2.5" y="11" width="7" height="19" rx="3.5" class="b-ibar"/></svg></span>
+    </div>
+    <nav id="nav" aria-label="화면 이동">
+      <button type="button" data-view="canvas">캔버스</button>
+      <button type="button" data-view="library">라이브러리</button>
+      <button type="button" data-view="lessons">수업</button>
+      <button type="button" data-view="reports">리포트</button>
+    </nav>
+    <div id="storeState" class="pill">저장소 확인 중</div>
+  </header>
+
+  <main>
+    <section id="v-canvas" class="view">
+      <div class="bars">
+        <div id="editBar" class="bar">
+          <input id="cvTitle" type="text" placeholder="캔버스 제목" aria-label="캔버스 제목">
+          <button type="button" id="btnSave" class="pri">라이브러리에 저장</button>
+          <button type="button" id="btnToLesson">수업에 담기</button>
+          <button type="button" id="btnNew">새 캔버스</button>
+          <button type="button" id="btnToMx" class="pri" hidden>수식입력기로 내보내기</button>
+        </div>
+        <div id="playBar" class="bar play" hidden>
+          <div class="pinfo"><b id="plTitle"></b><span id="plPrompt"></span></div>
+          <button type="button" id="plPrev">이전</button>
+          <span id="plPage" class="pg"></span>
+          <button type="button" id="plNext">다음</button>
+          <button type="button" id="plSubmit" class="pri">제출하기</button>
+          <button type="button" id="plExit">나가기</button>
+        </div>
+        <div id="tools" class="bar tools">
+          <div class="grp" role="group" aria-label="도구">
+            <button type="button" data-tool="select" data-sc="tool:select">선택</button>
+            <button type="button" data-tool="pan" data-sc="tool:pan">화면 이동</button>
+            <button type="button" data-tool="pen" data-sc="tool:pen">펜</button>
+            <button type="button" data-tool="eraser" data-sc="tool:eraser">펜 지우개</button>
+          </div>
+          <div class="grp">
+            <button type="button" id="btnUndo" title="되돌리기 (Ctrl+Z)">되돌리기</button>
+            <button type="button" id="btnRedo" title="다시 하기 (Ctrl+Y)">다시 하기</button>
+          </div>
+          <div class="grp">
+            <button type="button" id="zOut" aria-label="축소">−</button>
+            <input type="text" id="zLabel" class="z zin" value="100%" inputmode="decimal" autocomplete="off" aria-label="화면 배율">
+            <button type="button" id="zIn" aria-label="확대">+</button>
+            <button type="button" id="zFit">화면 맞춤</button>
+          </div>
+          <div class="grp">
+            <label for="bgSel">배경</label>
+            <select id="bgSel"><option value="grid">모눈</option><option value="dots">점</option><option value="none">없음</option></select>
+            <label class="chk"><input type="checkbox" id="snapChk" checked> 격자에 맞춤</label>
+          </div>
+          <div class="grp"><button type="button" id="btnClear">모두 지우기</button></div>
+        </div>
+        <div id="ctx" class="bar ctx"></div>
+        <div id="ctxHint" class="ctxhint" aria-live="polite"></div>
+      </div>
+      <div class="cbody">
+        <aside id="palette" aria-label="교구 목록"></aside>
+        <div id="fly" class="fly" role="region" aria-label="교구 메뉴" hidden></div>
+        <div class="stagewrap">
+          <svg id="stage" tabindex="0" aria-label="교구 캔버스">
+            <defs>
+              <pattern id="pGrid" width="100" height="100" patternUnits="userSpaceOnUse">
+                <path class="gmin" d="M20 0V100M40 0V100M60 0V100M80 0V100M0 20H100M0 40H100M0 60H100M0 80H100"/>
+                <path class="gmaj" d="M0 0V100M0 0H100"/>
+              </pattern>
+              <pattern id="pDots" width="20" height="20" patternUnits="userSpaceOnUse">
+                <circle class="gdot" cx="0" cy="0" r="1.4"/><circle class="gdot" cx="20" cy="0" r="1.4"/><circle class="gdot" cx="0" cy="20" r="1.4"/><circle class="gdot" cx="20" cy="20" r="1.4"/>
+              </pattern>
+            </defs>
+            <g id="world">
+              <rect id="bgr" x="-20000" y="-20000" width="40000" height="40000"/>
+              <g id="scene"></g>
+              <g id="ov"></g>
+            </g>
+          </svg>
+          <div id="sumBox" class="sum" hidden></div>
+        </div>
+      </div>
+    </section>
+    <section id="v-library" class="view page" hidden></section>
+    <section id="v-lessons" class="view page" hidden></section>
+    <section id="v-reports" class="view page" hidden></section>
+  </main>
+</div>
+<div id="scPop" class="scpop" role="dialog" aria-label="단축키 설정" hidden></div>
+<div id="bPop" class="scpop bpop" role="dialog" aria-label="수 구슬 옵션" hidden></div>
+<div id="oPop" class="scpop bpop opop" role="dialog" aria-label="오브젝트 속성" hidden></div>
+<div id="modal" class="modal" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

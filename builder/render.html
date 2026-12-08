@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>교재 렌더</title>
+<!-- 내보내기 전용 화면: tools/export.js 가 이 페이지를 열어 PDF·PNG 를 만든다.
+     window.renderBook(book, format) 을 부르면 쪽들을 차례로 그리고 쪽 수를 돌려준다. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@400;600&display=swap">
+<link rel="stylesheet" href="book.css">
+<style>
+  html,body{margin:0;background:#fff}
+  #pages>.tb-page{break-after:page}
+  #pages>.tb-page:last-child{break-after:auto}
+  #work{position:absolute;left:-100000px;top:0;width:3000px;visibility:hidden}
+  .tb-over{outline:0}
+</style>
+</head>
+<body>
+<div id="pages"></div>
+<div id="work"></div>
+<script src="vendor/matheditor.js"></script>
+<script src="layout.js"></script>
+<script src="sample.js"></script>
+<script>
+window.renderBook = async function (book, fmt) {
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const pages = await TB.layout(book || TBSample.sample(), fmt || 'a4', document.getElementById('work'));
+  const host = document.getElementById('pages'); host.textContent = '';
+  pages.forEach(p => host.append(p));
+  const F = TB.FORMATS[fmt || 'a4'];
+  const st = document.createElement('style'); st.textContent = '@page{size:' + F.w + ' ' + F.h + ';margin:0}'; document.head.append(st);
+  return { count: pages.length, over: document.querySelectorAll('.tb-over').length };
+};
+</script>
+</body>
+</html>

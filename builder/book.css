@@ -1,0 +1,182 @@
+/* =====================================================================
+   교재 페이지 스타일 — HWPX 템플릿(01 개념 · 02 유형 · 03 연습문제 · 04 실전기출) 규격을 옮긴 것
+   - 모든 크기는 em 단위: 페이지의 글자 크기(--fs)만 바꾸면 A4 / 1920×1080 에 같은 디자인이 맞춰진다.
+   - 템플릿 기준: 본문 10.5pt = 1em ≈ 3.7mm
+   ===================================================================== */
+.tb-page{
+  --navy:#13284B; --blue:#1E5AA8; --blue2:#2E74B5; --sky:#EAF1FA; --line:#B9C8DC;
+  --orange:#F26B3A; --peach:#FDEFE8; --gray:#6A7686; --ink:#1F1F1F;
+  --sans:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --serif:"Noto Serif KR","Nanum Myeongjo","Batang",serif;
+  --head:"Noto Sans KR",sans-serif;
+  position:relative; overflow:hidden; background:#fff; color:var(--ink);
+  font-family:var(--serif); font-size:var(--fs); line-height:1.75;
+  box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact;
+}
+.tb-page *,.tb-page *::before,.tb-page *::after{box-sizing:border-box}
+.tb-page.a4{width:210mm; height:297mm; --fs:10.5pt}
+.tb-page.wide{width:1920px; height:1080px; --fs:27px}
+
+/* 본문 영역 (A4: 좌우 18mm, 위 22mm, 아래 18mm — 머리말/꼬리말 포함) */
+.tb-body{position:absolute}
+.a4 .tb-body{left:18mm; right:18mm; top:22mm; bottom:18mm}
+.wide .tb-body{left:96px; right:96px; top:104px; bottom:78px}
+
+/* ---------- 머리말 · 꼬리말 ---------- */
+.tb-hd,.tb-ft{position:absolute; font-family:var(--sans); font-size:.81em; color:var(--gray); white-space:nowrap; display:flex; gap:1.2em; align-items:baseline}
+.a4 .tb-hd{top:12mm; left:18mm; right:18mm; border-bottom:.12mm solid var(--line); padding-bottom:1mm}
+.a4 .tb-ft{bottom:8mm; left:18mm; right:18mm}
+.tb-hd b{color:var(--blue); font-weight:600}
+.tb-pg{font-family:var(--head); font-weight:800; color:var(--blue); font-size:1.25em}
+.tb-ft .sep{color:var(--line)}
+.even .tb-hd,.even .tb-ft{flex-direction:row}
+.odd .tb-hd,.odd .tb-ft{flex-direction:row-reverse}
+.tb-hd .grow,.tb-ft .grow{flex:1}
+
+/* 옆 색인 탭 (홀수 쪽 오른쪽, 짝수 쪽 왼쪽) */
+.tb-tab{position:absolute; top:46mm; width:22mm; height:38mm; background:var(--blue); color:#fff; font-family:var(--head); font-weight:800; display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; font-size:11pt}
+.tb-tab .no{font-size:15pt; margin-bottom:1.5mm}
+.odd .tb-tab{left:197mm; padding-right:9mm; border-radius:3mm 0 0 3mm}
+.even .tb-tab{left:-9mm; padding-left:9mm; border-radius:0 3mm 3mm 0}
+.wide .tb-tab{display:none}
+
+/* 장식 원 (섹션 첫 쪽) */
+.tb-deco{position:absolute; border-radius:50%; pointer-events:none}
+.tb-deco.c1{width:62mm; height:62mm; left:-22mm; top:-26mm; background:var(--sky)}
+.tb-deco.c2{width:13mm; height:13mm; left:47mm; top:6mm; border:1mm solid var(--orange)}
+.tb-deco.c3{width:34mm; height:34mm; left:152mm; top:6mm; border:2mm solid var(--orange); opacity:.9}
+.tb-deco.c4{width:12mm; height:12mm; left:181mm; top:30mm; background:var(--orange)}
+.wide .tb-deco{display:none}
+
+/* 1920×1080: 위쪽 띠 */
+.tb-bar{display:none}
+.wide .tb-bar{display:flex; position:absolute; left:0; right:0; top:0; height:72px; background:var(--navy); color:#fff; align-items:center; gap:24px; padding:0 96px; font-family:var(--sans); font-size:24px}
+.wide .tb-bar .ch{font-family:var(--head); font-weight:800; background:var(--blue); padding:4px 18px; border-radius:6px}
+.wide .tb-bar .grow{flex:1}
+.wide .tb-bar .pg{font-family:var(--head); font-weight:800; opacity:.8}
+.wide .tb-hd{display:none}
+.wide .tb-ft{left:96px; right:96px; bottom:26px; font-size:20px}
+.wide .tb-ft .tb-pg{display:none}
+
+/* ---------- 흐름 배치 ---------- */
+.tb-flow>*{margin:0}
+.tb-it{position:relative}
+.tb-cols{display:flex; gap:2.16em; align-items:flex-start}
+.tb-col{flex:1 1 0; min-width:0}
+.tb-cols.rule .tb-col+.tb-col{border-left:.12mm solid var(--line); padding-left:1.08em; margin-left:-1.08em}
+.wide .tb-cols.rule .tb-col+.tb-col{border-left-width:1px}
+.tb-over{outline:2px dashed #d93025; outline-offset:2px}
+
+/* ---------- 리치 텍스트 (MathNote 렌더) ---------- */
+.tb-rich{white-space:pre-wrap; word-break:keep-all; overflow-wrap:break-word}
+.tb-rich.mx-ro{line-height:1.85}
+.tb-page .mx-ro .mx-m{background:none; padding:0 .12em; margin:0 .05em; --mx-ls:.02em}
+.tb-page .mx-ro .mx-ph,.tb-page .mx-ro .mx-s:empty::before{display:none}
+.tb-figs{display:flex; flex-wrap:wrap; gap:.6em; justify-content:center; margin:.4em 0}
+.tb-figs img{display:block; max-width:100%; height:auto}
+.tb-fr{display:flow-root}
+.tb-fr .tb-figs.right{float:right; margin:0 0 .4em .8em; max-width:45%}
+
+/* ---------- 공통 꼬리표 ---------- */
+.tb-chip{display:inline-block; font-family:var(--head); font-weight:700; font-size:.86em; color:var(--blue); border:.12em solid var(--blue); border-radius:.3em; padding:0 .55em; line-height:1.55; white-space:nowrap}
+.tb-lbl{display:inline-flex; align-items:center; justify-content:center; min-width:4.9em; height:2em; padding:0 .6em; border-radius:.25em; background:var(--blue); color:#fff; font-family:var(--head); font-weight:800; font-size:.95em; white-space:nowrap}
+.tb-lbl.orange{background:var(--orange)} .tb-lbl.navy{background:var(--navy)}
+.tb-sechd{display:flex; align-items:center; gap:.7em; margin:1.4em 0 .7em; font-family:var(--head)}
+.tb-sechd .t{font-weight:800; font-size:1.25em; color:var(--navy)}
+.tb-sechd .s{font-family:var(--sans); font-size:.85em; color:var(--gray)}
+.tb-sechd .r{margin-left:auto; font-family:var(--sans); font-size:.8em; color:var(--blue)}
+.tb-flow>.tb-it:first-child .tb-sechd{margin-top:0}
+
+/* ---------- 01 개념: 단원 머리 ---------- */
+.tb-unit{display:flex; background:var(--blue); border-radius:.6em; color:#fff; min-height:8.1em; overflow:hidden; margin-bottom:1em}
+.tb-unit .l{width:8.6em; display:flex; align-items:center; justify-content:center}
+.tb-unit .badge{width:6.6em; height:6.6em; border-radius:50%; border:.18em solid rgba(255,255,255,.55); display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:var(--head); line-height:1.05}
+.tb-unit .badge .k{font-size:.95em; font-weight:700; letter-spacing:.08em}
+.tb-unit .badge .n{font-size:2.8em; font-weight:900}
+.tb-unit .r{flex:1; background:#fff; color:var(--ink); margin:.25em .25em .25em 0; border-radius:0 .45em .45em 0; padding:.9em 1.3em; display:flex; flex-direction:column; justify-content:center; gap:.35em}
+.tb-unit .meta{display:flex; align-items:center; gap:.8em; font-family:var(--sans); font-size:.9em; color:var(--gray); flex-wrap:wrap}
+.tb-unit .meta .kind{color:var(--blue); font-weight:700}
+.tb-unit .meta .date{margin-left:auto; white-space:pre}
+.tb-unit .ttl{font-family:var(--head); font-weight:900; font-size:2.6em; color:var(--navy); line-height:1.25}
+
+.tb-goal{border:.14em solid var(--blue); border-radius:.6em; padding:.8em 1.2em; margin-bottom:.6em}
+.tb-goal .h{font-family:var(--head); font-weight:800; color:var(--orange); font-size:.95em; margin-bottom:.2em}
+.tb-goal .h span{color:var(--navy); margin-left:.6em}
+.tb-goal ul{margin:0; padding:0; list-style:none; font-family:var(--sans); font-size:.92em}
+.tb-goal li::before{content:"●"; color:var(--blue); font-size:.7em; margin-right:.8em; vertical-align:.15em}
+
+.tb-cbody{padding-left:.2em}
+.tb-fbox{background:var(--sky); border-radius:.4em; padding:.6em 1em; margin:.5em 0}
+.tb-crow{display:flex; gap:1em; background:var(--peach); border-radius:.5em; padding:.9em 1.1em; margin:.5em 0}
+.tb-crow .main{flex:1 1 0; min-width:0}
+.tb-crow .tip{flex:0 0 36%; border-left:.12em dashed rgba(242,107,58,.45); padding-left:1em; font-family:var(--sans); font-size:.9em}
+.tb-crow .tip .h{color:var(--orange); font-weight:800; margin-bottom:.2em}
+.tb-ex{display:flex; gap:.6em; align-items:baseline}
+.tb-ex .k{flex:none; font-family:var(--head); font-weight:700; color:#fff; background:var(--orange); border-radius:.25em; padding:0 .45em; font-size:.85em; line-height:1.5}
+.tb-ex .k.ref{background:var(--gray)}
+.tb-plus{border:.14em solid var(--blue); border-radius:.4em; padding:.8em 1.1em}
+
+/* 문제 공통 */
+.tb-q{margin-bottom:1.6em}
+.tb-q .qh{display:flex; align-items:baseline; gap:.5em}
+.tb-qn{flex:none; font-family:var(--head); font-weight:900; color:var(--blue); font-size:1.35em; line-height:1}
+.tb-q .qb{flex:1; min-width:0}
+.tb-q .tag{display:inline-block; font-family:var(--sans); font-size:.78em; font-weight:700; color:var(--blue); background:var(--sky); border-radius:.25em; padding:0 .5em; margin-right:.4em; vertical-align:.1em; white-space:nowrap}
+.tb-q .tag.o{color:#fff; background:var(--orange)}
+.tb-q .stars{font-family:var(--sans); color:var(--orange); font-size:.85em; margin-right:.4em; letter-spacing:-.05em}
+.tb-q .pts{font-family:var(--sans); font-size:.85em; color:var(--gray); white-space:nowrap}
+.tb-ch{display:grid; column-gap:.6em; row-gap:.15em; margin:.6em 0 0 1.8em}
+.tb-ch>div{display:flex; gap:.35em; min-width:0}
+.tb-ch>div>b{flex:none; font-weight:400}
+.tb-ch.c5{grid-template-columns:repeat(5,1fr)} .tb-ch.c3{grid-template-columns:repeat(3,1fr)}
+.tb-ch.c2{grid-template-columns:repeat(2,1fr)} .tb-ch.c1{grid-template-columns:1fr}
+.tb-bogi{border:.12em solid var(--blue); border-radius:.3em; padding:1em .9em .5em; margin:.8em 0 0 1.8em; position:relative}
+.tb-bogi .h{position:absolute; top:-.85em; left:50%; transform:translateX(-50%); background:#fff; padding:0 .6em; font-family:var(--head); font-weight:700; color:var(--blue); font-size:.9em; white-space:nowrap}
+.tb-bogi .ln{display:flex; gap:.5em}
+.tb-essay{margin:.6em 0 0 1.8em; border:.12em solid var(--line); border-radius:.3em; min-height:9em; padding:.3em .7em}
+.tb-essay .h{font-family:var(--head); font-weight:700; color:var(--blue); font-size:.85em}
+
+/* ---------- 02 유형 ---------- */
+.tb-type{display:flex; background:var(--blue); border-radius:.6em; min-height:7em; overflow:hidden; margin-bottom:.9em}
+.tb-type .l{width:9.2em; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#fff; font-family:var(--head); line-height:1.05}
+.tb-type .l .k{font-size:1.05em; font-weight:700}
+.tb-type .l .n{font-size:2.9em; font-weight:900}
+.tb-type .r{flex:1; background:#fff; margin:.25em .25em .25em 0; border-radius:0 .45em .45em 0; padding:.7em 1.2em; display:flex; flex-direction:column; justify-content:center; gap:.2em}
+.tb-type .meta{display:flex; gap:1.2em; font-family:var(--sans); font-size:.82em; color:var(--gray); flex-wrap:wrap}
+.tb-type .meta .imp{color:var(--orange); font-weight:700}
+.tb-type .meta .ref{margin-left:auto; color:var(--blue)}
+.tb-type .ttl{font-family:var(--head); font-weight:900; font-size:1.9em; color:var(--navy); line-height:1.25}
+.tb-pe{display:flex; gap:1em; margin-bottom:.9em}
+.tb-pe .pt{flex:0 0 11.9em; background:var(--peach); border-radius:.5em; padding:.9em 1em; font-family:var(--sans)}
+.tb-pe .pt .k1{color:var(--orange); font-weight:800; font-size:1.1em; line-height:1.1}
+.tb-pe .pt .k2{color:var(--navy); font-family:var(--head); font-weight:900; font-size:1.6em; line-height:1.1; margin-bottom:.4em}
+.tb-pe .pt .tx{font-size:.9em}
+.tb-pe .ex{flex:1; min-width:0}
+.tb-pe .ex .tb-lbl{margin-bottom:.4em}
+.tb-sol{margin-bottom:.9em}
+.tb-sol .tb-lbl{margin-bottom:.4em}
+.tb-sol .box{background:var(--sky); border-radius:.5em; padding:.8em 1.1em}
+.tb-sub{display:flex; gap:.7em; align-items:baseline; margin-bottom:1.3em}
+.tb-sub .no{flex:none; display:inline-flex; align-items:center; justify-content:center; min-width:4.3em; height:1.7em; border:.12em solid var(--blue); border-radius:.25em; color:var(--blue); font-family:var(--head); font-weight:800; font-size:.92em}
+.tb-sub .lv{display:inline-block; background:var(--orange); color:#fff; font-family:var(--head); font-weight:800; font-size:.78em; border-radius:.25em; padding:0 .5em; margin-right:.5em; vertical-align:.1em}
+.tb-sub .qb{flex:1; min-width:0}
+
+/* ---------- 03 연습문제 ---------- */
+.tb-prac{display:flex; align-items:flex-end; border-bottom:.2em solid var(--navy); padding-bottom:.5em; margin-bottom:.6em}
+.tb-prac .l{flex:1; display:flex; align-items:baseline; gap:.5em; font-family:var(--head); line-height:1}
+.tb-prac .l .k{color:var(--orange); font-weight:900; font-size:1.3em; letter-spacing:.06em}
+.tb-prac .l .t{color:var(--navy); font-weight:900; font-size:3em}
+.tb-prac .r{text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:.35em; font-family:var(--head); font-weight:800; color:var(--navy); font-size:1.05em}
+.tb-legend{font-family:var(--sans); font-size:.82em; color:var(--gray); text-align:right; margin-bottom:1.2em}
+.tb-legend b{color:var(--orange); font-weight:400; margin-left:1em}
+
+/* ---------- 04 실전 기출 ---------- */
+.tb-exam{background:var(--navy); color:#fff; border-radius:.6em; padding:1.1em 1.5em; min-height:7em; display:flex; flex-direction:column; justify-content:center; margin-bottom:.8em}
+.tb-exam .t{font-family:var(--head); font-weight:900; font-size:2.6em; line-height:1.15}
+.tb-exam .t span{font-size:.45em; font-weight:700; color:#9FB7DA; letter-spacing:.12em; margin-left:.8em; vertical-align:.25em}
+.tb-exam .s{font-family:var(--sans); font-size:.95em; color:#C9D6EA}
+.tb-info{display:flex; gap:.6em; margin-bottom:.5em; font-family:var(--sans); font-size:.9em}
+.tb-info>div{border:.12em solid var(--blue); border-radius:.3em; padding:.25em .8em; white-space:nowrap}
+.tb-info>div b{color:var(--blue); margin-right:.8em}
+.tb-info .grow{flex:1}
+.tb-note{font-family:var(--sans); font-size:.82em; color:var(--gray); margin-bottom:1.2em}

@@ -1,0 +1,12 @@
+{
+  "name": "textbook-maker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "수학 교재 제작 도구 (A4 / 1920x1080, PDF·PNG 내보내기)",
+  "scripts": {
+    "export": "node tools/export.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.48.0"
+  }
+}
