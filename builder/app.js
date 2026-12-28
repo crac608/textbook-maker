@@ -74,7 +74,7 @@
 
   /* ---------- 입력 칸 ---------- */
   function fieldEl(obj, f, onChange) {
-    const lab = h('label', { class: 'fld' + (f.half ? ' half' : '') + (f.type === 'check' ? ' chk' : '') });
+    const lab = h(f.type === 'rich' ? 'div' : 'label', { class: 'fld' + (f.half ? ' half' : '') + (f.type === 'check' ? ' chk' : '') });
     const fire = () => { onChange && onChange(); changed(); };
     if (f.type === 'check') {
       const c = h('input', { type: 'checkbox' }); c.checked = !!obj[f.key];
