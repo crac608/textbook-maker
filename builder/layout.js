@@ -112,8 +112,8 @@
     const kind = sec.kind;
     if (kind === 'concept') {
       const u = h('div', 'tb-unit', [
-        h('div', 'l', h('div', 'badge', [h('span', 'k', 'UNIT'), h('span', 'n', sec.unitNo || '')])),
-        h('div', 'r', [h('div', 'meta', [h('span', 'tb-chip', chapterText(sec)), h('span', 'kind', '개념 학습'), h('span', 'date', '학습일 :      월      일    □ 1회독  □ 2회독')]), h('div', 'ttl', sec.lessonTitle || sec.unitName || '')])
+        h('div', 'l', h('div', 'badge', [h('span', 'k', 'CHAPTER'), h('span', 'n', sec.chapterNo || '')])),
+        h('div', 'r', [h('div', 'meta', [h('span', 'tb-chip', unitText(sec)), h('span', 'kind', '개념 학습'), h('span', 'date', '학습일 :      월      일    □ 1회독  □ 2회독')]), h('div', 'ttl', sec.lessonTitle || sec.unitName || '')])
       ]);
       add(u, { newPage: true, bid: sec.id });
       const goals = String(sec.goals || '').split('\n').map(s => s.trim()).filter(Boolean);
