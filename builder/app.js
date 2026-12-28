@@ -67,8 +67,57 @@
     clearTimeout(saveT);
     saveT = setTimeout(() => { IDB.set('book', book).then(() => { $('#saved').textContent = '자동 저장됨 ' + new Date().toLocaleTimeString().replace(/:\d\d$/, ''); }); }, 600);
     if (!opts || !opts.noPreview) schedulePreview();
+    if (!opts || !opts.noHistory) histTouch(opts && opts.list);
     if (opts && opts.list) renderSide();
   }
+
+  /* ---------- 앱 전체 되돌리기 (Ctrl+Z / Ctrl+Y) ----------
+     교재 전체 상태를 단계별로 보관한다. 글 입력은 잠깐 멈출 때마다 한 단계,
+     블록·섹션 추가/삭제/이동 등은 바로 한 단계. 각 단계에는 바뀐 곳(선택 위치)을 함께 저장. */
+  const HMAX = 300;
+  let hist = [], hi = -1, histT = null;
+  const eds = new Set(); // 화면에 있는 수식 입력칸 (툴바 ↶↷ 상태 갱신용)
+  function histReset() { clearTimeout(histT); histT = null; hist = [{ j: JSON.stringify(book), sel: Object.assign({}, sel) }]; hi = 0; histUI(); }
+  function histCommit() {
+    clearTimeout(histT); histT = null;
+    const j = JSON.stringify(book);
+    if (hi >= 0 && hist[hi].j === j) return;
+    hist.splice(hi + 1); hist.push({ j, sel: Object.assign({}, sel) });
+    if (hist.length > HMAX) hist.shift();
+    hi = hist.length - 1; histUI();
+  }
+  function histTouch(now) { if (now) histCommit(); else { clearTimeout(histT); histT = setTimeout(histCommit, 700); histUI(true); } }
+  function histGo(d) {
+    if (histT) histCommit();
+    const to = hi + d; if (to < 0 || to >= hist.length) return;
+    const where = (d < 0 ? hist[hi] : hist[to]).sel; // 되돌릴 때는 방금 바뀐 곳, 다시 할 때는 다시 바뀌는 곳
+    hi = to; book = JSON.parse(hist[hi].j);
+    const secOk = book.sections.find(s => s.id === where.sec);
+    sel = secOk ? { sec: where.sec, blk: (secOk.blocks || []).some(b => b.id === where.blk) ? where.blk : null } : { sec: (book.sections[0] || {}).id || null, blk: null };
+    changed({ list: true, noHistory: true }); histUI();
+    setTimeout(() => focusPreview(sel.blk || sel.sec), 350);
+  }
+  const canUndo = p => hi > 0 || !!p, canRedo = p => hi < hist.length - 1 && !p;
+  function histUI(pending) {
+    const p = pending || !!histT;
+    $('#bUndo').disabled = !canUndo(p); $('#bRedo').disabled = !canRedo(p);
+    eds.forEach(me => { if (!me.el.isConnected) { eds.delete(me); return; } me._ub(); });
+  }
+  function hookEditor(me) {
+    me.undo = () => histGo(-1); me.redo = () => histGo(1);
+    me._ub = () => { const f = me._fb; if (!f || !f.undo) return; f.undo.disabled = !canUndo(!!histT); f.redo.disabled = !canRedo(!!histT); };
+    eds.add(me); me._ub();
+  }
+  // 어디에 커서가 있든 Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z 는 앱 전체 기록을 쓴다
+  window.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = (e.key || '').toLowerCase(); if (k !== 'z' && k !== 'y') return;
+    if (e.isComposing) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    histGo(k === 'y' || e.shiftKey ? 1 : -1);
+  }, true);
+  $('#bUndo').onclick = () => histGo(-1);
+  $('#bRedo').onclick = () => histGo(1);
   const curSec = () => book.sections.find(s => s.id === sel.sec) || null;
   const curBlk = () => { const s = curSec(); return s && (s.blocks || []).find(b => b.id === sel.blk) || null; };
 
@@ -101,6 +150,7 @@
       host.append(ed); lab.append(host);
       queueMicrotask(() => {
         const me = new MathEditor(ed, { toolbar: true, value: clone(obj[f.key] || []), apps: APPS, placeholder: f.lines ? '한 줄에 하나씩 입력 (Enter 로 줄 바꿈)' : '글을 쓰고, 위 버튼으로 수식·그림을 넣으세요' });
+        hookEditor(me);
         me.on('change', () => { obj[f.key] = me.getJSON(); onChange && onChange(); changed(); });
         host.addEventListener('focusin', () => { document.querySelectorAll('.rich-host.on').forEach(x => x !== host && x.classList.remove('on')); host.classList.add('on'); });
       });
@@ -306,6 +356,7 @@
     let saved = null; try { saved = await IDB.get('book'); } catch (e) { /* 저장소 없음 */ }
     book = saved && saved.sections ? saved : TBSample.sample();
     sel = { sec: (book.sections[0] || {}).id || null, blk: null };
+    histReset();
     document.querySelectorAll('#fmt button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === fmt)));
     renderSide();
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
