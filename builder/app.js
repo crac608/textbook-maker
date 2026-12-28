@@ -77,21 +77,47 @@
   const HMAX = 300;
   let hist = [], hi = -1, histT = null;
   const eds = new Set(); // 화면에 있는 수식 입력칸 (툴바 ↶↷ 상태 갱신용)
-  function histReset() { clearTimeout(histT); histT = null; hist = [{ j: JSON.stringify(book), sel: Object.assign({}, sel) }]; hi = 0; histUI(); }
+  // 그림(data: 주소)은 단계마다 복사하지 않고 한 곳(pool)에 한 번만 보관한다
+  let pool = [], poolIx = new Map();
+  const IMGK = '\u0000img:';
+  const enc = o => JSON.stringify(o, (k, v) => {
+    if (typeof v === 'string' && v.length > 200 && v.startsWith('data:')) { let i = poolIx.get(v); if (i == null) { i = pool.length; pool.push(v); poolIx.set(v, i); } return IMGK + i; }
+    return v;
+  });
+  const dec = j => JSON.parse(j, (k, v) => typeof v === 'string' && v.startsWith(IMGK) ? pool[+v.slice(IMGK.length)] : v);
+  // 기록을 브라우저(IndexedDB)에 저장 → 새로고침·다음 날에도 Ctrl+Z 가능
+  let histSaveT = null;
+  function histSave() {
+    clearTimeout(histSaveT);
+    histSaveT = setTimeout(() => {
+      const used = new Set(); hist.forEach(e => { e.j.replace(/\\u0000img:(\d+)/g, (m, n) => used.add(+n)); });
+      const keep = pool.map((u, i) => used.has(i) ? u : null); // 더 이상 안 쓰는 그림은 빼고 저장
+      IDB.set('hist', { v: 1, hist, hi, pool: keep }).catch(() => {});
+    }, 400);
+  }
+  function histReset() { clearTimeout(histT); histT = null; pool = []; poolIx = new Map(); hist = [{ j: enc(book), sel: Object.assign({}, sel) }]; hi = 0; histUI(); histSave(); }
+  async function histLoad() {
+    let h = null; try { h = await IDB.get('hist'); } catch (e) { /* 없음 */ }
+    if (!h || h.v !== 1 || !Array.isArray(h.hist) || !h.hist.length || !(h.hi >= 0 && h.hi < h.hist.length)) { histReset(); return; }
+    pool = h.pool || []; poolIx = new Map(); pool.forEach((u, i) => { if (u) poolIx.set(u, i); });
+    hist = h.hist; hi = h.hi;
+    if (hist[hi].j !== enc(book)) { hist.splice(hi + 1); hist.push({ j: enc(book), sel: Object.assign({}, sel) }); if (hist.length > HMAX) hist.shift(); hi = hist.length - 1; histSave(); }
+    histUI();
+  }
   function histCommit() {
     clearTimeout(histT); histT = null;
-    const j = JSON.stringify(book);
+    const j = enc(book);
     if (hi >= 0 && hist[hi].j === j) return;
     hist.splice(hi + 1); hist.push({ j, sel: Object.assign({}, sel) });
     if (hist.length > HMAX) hist.shift();
-    hi = hist.length - 1; histUI();
+    hi = hist.length - 1; histUI(); histSave();
   }
   function histTouch(now) { if (now) histCommit(); else { clearTimeout(histT); histT = setTimeout(histCommit, 700); histUI(true); } }
   function histGo(d) {
     if (histT) histCommit();
     const to = hi + d; if (to < 0 || to >= hist.length) return;
     const where = (d < 0 ? hist[hi] : hist[to]).sel; // 되돌릴 때는 방금 바뀐 곳, 다시 할 때는 다시 바뀌는 곳
-    hi = to; book = JSON.parse(hist[hi].j);
+    hi = to; book = dec(hist[hi].j); histSave();
     const secOk = book.sections.find(s => s.id === where.sec);
     sel = secOk ? { sec: where.sec, blk: (secOk.blocks || []).some(b => b.id === where.blk) ? where.blk : null } : { sec: (book.sections[0] || {}).id || null, blk: null };
     changed({ list: true, noHistory: true }); histUI();
@@ -356,11 +382,11 @@
     let saved = null; try { saved = await IDB.get('book'); } catch (e) { /* 저장소 없음 */ }
     book = saved && saved.sections ? saved : TBSample.sample();
     sel = { sec: (book.sections[0] || {}).id || null, blk: null };
-    histReset();
+    await histLoad();
     document.querySelectorAll('#fmt button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === fmt)));
     renderSide();
     if (document.fonts && document.fonts.ready) await document.fonts.ready;
     renderPreview();
   })();
-  window.TBApp = { get book() { return book; }, renderPreview };
+  window.TBApp = { get book() { return book; }, renderPreview, get history() { return { index: hi, steps: hist.length, pending: !!histT }; } };
 })();
